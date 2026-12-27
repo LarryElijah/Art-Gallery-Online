@@ -1,14 +1,994 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="refresh" content="0; url=Index.html">
-  <title>Larry's Art Gallery</title>
-  <script>window.location.replace('Index.html');</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="Larry's Art Gallery — a premium digital exhibition of original artwork inspired by nature, culture, faith and creative expression." name="description"/>
+<meta content="#07090d" name="theme-color"/>
+<meta content="dark light" name="color-scheme"/>
+<title>Larry's Art Gallery | Complete Digital Exhibition</title>
+<style>
+:root{
+  --bg:#07090d;--panel:#10141c;--panel2:#151b25;--text:#f5f2eb;--muted:#abb2bf;
+  --line:rgba(255,255,255,.11);--gold:#e9c46a;--gold2:#f5d98e;
+  --shadow:0 30px 90px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;overflow-x:hidden}
+body.locked{overflow:hidden}
+button{font:inherit}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--gold);color:#111}
+.progress{position:fixed;top:0;left:0;width:0;height:3px;background:var(--gold);z-index:9999}
+header{
+  position:fixed;top:0;left:0;width:100%;z-index:1000;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:17px 5vw;background:rgba(7,9,13,.68);backdrop-filter:blur(18px);
+  border-bottom:1px solid transparent;transition:.3s
+}
+header.scrolled{background:rgba(7,9,13,.94);border-bottom-color:var(--line)}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo-img{height:40px;width:40px;object-fit:cover;border-radius:50%;border:1px solid var(--gold)}
+.logo-text{font-family:Georgia,serif;font-size:1.15rem;font-weight:600;color:var(--text);letter-spacing:-0.5px}
+nav{display:flex;gap:25px;font-size:12px;text-transform:uppercase;letter-spacing:1.5px}
+nav a{color:#d8dbe2;transition:.2s}nav a:hover{color:var(--gold)}
+.menu{display:none;background:none;border:1px solid var(--line);color:#fff;padding:8px 11px;border-radius:8px}
+
+.hero{
+  min-height:100vh;padding:125px 7vw 80px;display:grid;grid-template-columns:1.1fr .9fr;
+  gap:55px;align-items:center;position:relative;overflow:hidden
+}
+.hero::before{content:"";position:absolute;width:700px;height:700px;right:-230px;top:40px;
+  background:radial-gradient(circle,rgba(233,196,106,.17),transparent 68%);pointer-events:none}
+.kicker{color:var(--gold);font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:800}
+.hero h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(4rem,9vw,9rem);line-height:.86;letter-spacing:-7px;margin:22px 0 28px}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.hero-copy{max-width:670px;color:var(--muted);font-size:18px;line-height:1.8}
+.hero-actions{display:flex;gap:10px;margin-top:32px;flex-wrap:wrap}
+.btn{padding:13px 20px;border-radius:999px;border:1px solid var(--line);cursor:pointer;transition:.25s}
+.btn.primary{background:var(--gold);color:#111;border-color:var(--gold);font-weight:800}
+.btn.secondary{background:transparent;color:#fff}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.hero-art{position:relative;min-height:540px;display:flex;align-items:center;justify-content:center}
+.hero-frame{width:min(430px,82vw);padding:12px;background:#111;border:1px solid var(--line);transform:rotate(3deg);box-shadow:var(--shadow)}
+.hero-frame img{display:block;width:100%;height:540px;object-fit:cover}
+.hero-tag{position:absolute;bottom:30px;left:0;background:rgba(16,20,28,.9);border:1px solid var(--line);padding:14px 18px;backdrop-filter:blur(12px)}
+
+section{padding:105px 7vw}
+.section-head{display:flex;justify-content:space-between;gap:30px;align-items:end;margin-bottom:38px}
+.section-head h2{font-family:Georgia,serif;font-size:clamp(2.7rem,5vw,5rem);font-weight:400;margin:8px 0 0;letter-spacing:-3px}
+.section-head p{color:var(--muted);max-width:510px;line-height:1.7}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.filter{border:1px solid var(--line);background:transparent;color:#bbb;padding:9px 15px;border-radius:999px;cursor:pointer}
+.filter.active,.filter:hover{background:var(--gold);color:#111;border-color:var(--gold)}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.art-card{background:var(--panel);border:1px solid var(--line);overflow:hidden;transition:.4s}
+.art-card:hover{transform:translateY(-8px);border-color:rgba(233,196,106,.45);box-shadow:var(--shadow)}
+.art-image-wrap{position:relative;overflow:hidden;background:#090b0f}
+.art-image-wrap img{display:block;width:100%;height:430px;object-fit:cover;transition:.6s}
+.art-card:hover .art-image-wrap img{transform:scale(1.04)}
+.art-number{position:absolute;top:14px;left:14px;background:rgba(0,0,0,.65);padding:6px 9px;font-size:11px;letter-spacing:1px}
+.art-info{padding:23px}
+.eyebrow{color:var(--gold);font-size:10px;letter-spacing:2px;text-transform:uppercase}
+.art-info h3{font-family:Georgia,serif;font-size:27px;font-weight:400;margin:10px 0}
+.art-info p{color:var(--muted);line-height:1.7;font-size:14px;min-height:80px}
+.view-btn{background:none;border:0;border-bottom:1px solid var(--gold);color:var(--gold);padding:0 0 5px;cursor:pointer}
+
+.about{background:var(--panel);display:grid;grid-template-columns:.8fr 1.2fr;gap:80px;align-items:center}
+.about h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(3rem,6vw,6rem);line-height:.95;margin:0}
+.about p{color:var(--muted);line-height:1.9;font-size:17px}
+.quote{border-left:2px solid var(--gold);padding-left:25px;font-family:Georgia,serif;font-size:28px;line-height:1.4;margin-top:35px}
+
+.classic{background:#090c12}
+.classic-stage{height:78vh;min-height:560px;position:relative;overflow:hidden;border:1px solid var(--line);background:#000}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translateX(50px);transition:.75s}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.slide-inner{height:100%;overflow:auto;padding:55px 8vw;display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center;background:linear-gradient(135deg,rgba(10,15,24,.9),rgba(10,10,10,.55))}
+.slide-inner img{width:100%;height:min(62vh,540px);object-fit:contain;background:#050608;border:1px solid var(--line)}
+.slide-inner h3{font-family:Georgia,serif;font-weight:400;font-size:clamp(2.5rem,5vw,5rem);margin:12px 0}
+.slide-inner p{color:var(--muted);line-height:1.8;font-size:16px}
+.slide-count{color:var(--gold);font-size:12px;letter-spacing:2px}
+.slide-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:20;width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:rgba(0,0,0,.65);color:#fff;cursor:pointer;font-size:22px}
+.slide-arrow:hover{background:var(--gold);color:#111}
+.slide-arrow.left{left:15px}.slide-arrow.right{right:15px}
+.slide-pause{position:absolute;right:18px;top:18px;z-index:20;padding:99px 15px;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.65);color:#fff;cursor:pointer}
+
+.music{
+  position:fixed;right:22px;bottom:22px;z-index:900;width:320px;background:rgba(16,20,28,.94);
+  border:1px solid var(--line);backdrop-filter:blur(18px);padding:15px;border-radius:16px;box-shadow:var(--shadow)
+}
+.music-top{display:flex;justify-content:space-between;gap:10px}
+.music-title{font-size:11px;font-weight:800;letter-spacing:1px}
+.music-status{color:var(--gold);font-size:10px}
+.music-controls{display:flex;gap:6px;margin-top:12px}
+.music-controls button{flex:1;background:#202632;border:1px solid var(--line);color:#fff;border-radius:8px;padding:9px;cursor:pointer}
+.music-controls button:hover{background:var(--gold);color:#111}
+
+.modal{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:30px}
+.modal.open{display:flex}
+.modal-box{max-width:1100px;width:100%;background:var(--panel);border:1px solid var(--line);display:grid;grid-template-columns:1.1fr .9fr;max-height:90vh}
+.modal-box img{width:100%;height:100%;max-height:80vh;object-fit:contain;background:#050608}
+.modal-info{padding:40px;overflow:auto}
+.modal-info h2{font-family:Georgia,serif;font-weight:400;font-size:42px}
+.modal-info p{color:var(--muted);line-height:1.8}
+.close{position:absolute;top:18px;right:25px;background:none;border:0;color:#fff;font-size:35px;cursor:pointer}
+
+.reveal{opacity:0;transform:translateY(25px);transition:.7s ease}
+.reveal.show{opacity:1;transform:none}
+footer{padding:40px 7vw;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:#777;font-size:12px}
+
+@media(max-width:950px){
+  nav{display:none}.menu{display:block}
+  .hero{grid-template-columns:1fr}
+  .gallery{grid-template-columns:repeat(2,1fr)}
+  .about{grid-template-columns:1fr;gap:35px}
+  .slide-inner{grid-template-columns:1fr;overflow:auto;padding:60px 70px}
+  .slide-inner img{height:38vh}
+  .modal-box{grid-template-columns:1fr;overflow:auto}
+  .modal-box img{height:45vh}
+}
+@media(max-width:600px){
+  section{padding:78px 20px}
+  .hero{padding:115px 20px 70px}
+  .hero h1{font-size:4.1rem;letter-spacing:-4px}
+  .hero-art{min-height:400px}
+  .hero-frame img{height:430px}
+  .gallery{grid-template-columns:1fr}
+  .section-head{display:block}
+  .music{left:12px;right:12px;bottom:12px;width:auto}
+  .classic-stage{min-height:650px}
+  .slide-inner{padding:65px 52px}
+  .slide-inner img{height:32vh}
+  footer{display:block;line-height:2}
+  .logo-text{font-size:1rem}
+}
+
+.hero{isolation:isolate}
+.hero-bg-slideshow{position:absolute;inset:0;z-index:-3;overflow:hidden}
+.hero-bg-slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity 1.2s ease}
+.hero-bg-slide.active{opacity:1;visibility:visible}
+.hero-bg-slide img{width:100%;height:100%;object-fit:cover;filter:brightness(.34) saturate(.82);transform:scale(1.04);transition:transform 8s ease}
+.hero-bg-slide.active img{transform:scale(1)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,rgba(3,5,8,.72),rgba(3,5,8,.28),rgba(3,5,8,.72))}
+.hero-copy,.hero h1,.hero .kicker,.hero-actions{position:relative}
+.hero-art{position:relative;z-index:2}
+.hero-slide-control{
+ position:absolute;top:50%;transform:translateY(-50%);z-index:8;
+ width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,255,255,.16);
+ background:rgba(0,0,0,.58);color:#fff;font-size:27px;cursor:pointer;
+ backdrop-filter:blur(10px);transition:.25s
+}
+.hero-slide-control:hover{background:var(--gold);color:#111;transform:translateY(-50%) scale(1.08)}
+.hero-slide-control.left{left:18px}.hero-slide-control.right{right:18px}
+.hero-slide-pause{
+ position:absolute;right:20px;top:90px;z-index:8;padding:10px 17px;border-radius:999px;
+ border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.58);color:#fff;
+ cursor:pointer;backdrop-filter:blur(10px);font-weight:700
+}
+.hero-slide-pause:hover{background:#fff;color:#111}
+.hero-dots{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:8;display:flex;gap:7px}
+.hero-dot{width:8px;height:8px;border:0;border-radius:50%;padding:0;background:rgba(255,255,255,.4);cursor:pointer}
+.hero-dot.active{background:var(--gold);transform:scale(1.35)}
+.hero-counter{position:absolute;bottom:19px;right:25px;z-index:8;color:#ddd;font-size:11px;letter-spacing:2px}
+.hero .hero-frame{border-color:rgba(233,196,106,.7)}
+@media(max-width:600px){
+ .hero-slide-control{width:43px;height:43px;font-size:19px}
+ .hero-slide-control.left{left:7px}.hero-slide-control.right{right:7px}
+ .hero-slide-pause{top:74px;right:10px;font-size:11px;padding:8px 12px}
+ .hero-counter{right:12px}
+}
+
+:root{
+  --accent:#e9c46a;
+  --accent-rgb:233,196,106;
+  --card-radius:18px;
+}
+body{background:
+  radial-gradient(circle at 15% 10%,rgba(var(--accent-rgb),.055),transparent 25%),
+  radial-gradient(circle at 90% 70%,rgba(90,120,255,.035),transparent 30%),
+  var(--bg);}
+body.light{
+  --bg:#f5f2ea;--panel:#fffdf8;--panel2:#eee9dd;--text:#171717;--muted:#5e625f;
+  --line:rgba(0,0,0,.12);--gold:#9a6d10;--gold2:#b8871b;
+}
+body.light header{background:rgba(245,242,234,.72)}
+body.light header.scrolled{background:rgba(245,242,234,.95)}
+body.light .btn.secondary{color:var(--text)}
+body.light .music{background:rgba(255,253,248,.94);color:var(--text)}
+body.light .music-controls button{background:#eee9dd;color:var(--text)}
+body.light .modal{background:rgba(20,20,20,.72)}
+body.light .classic{background:#e9e5db}
+body.light .classic-stage{background:#ddd8ca}
+body.light .slide-inner{background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(245,242,234,.72))}
+body.light .slide-arrow,.light .slide-pause{color:var(--text)}
+
+*{scrollbar-width:thin;scrollbar-color:var(--gold) transparent}
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+::selection{background:var(--gold);color:#111}
+.cursor-glow{position:fixed;pointer-events:none;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(var(--accent-rgb),.075),transparent 65%);
+  transform:translate(-50%,-50%);z-index:0;mix-blend-mode:screen}
+.skip-link{position:fixed;left:15px;top:-60px;z-index:99999;background:var(--gold);color:#111;padding:10px 16px;border-radius:0 0 10px 10px;font-weight:800}
+.skip-link:focus{top:0}
+.header-tools{display:flex;align-items:center;gap:8px}
+.icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+.icon-btn:hover{background:var(--gold);color:#111}
+.mobile-nav{display:none}
+.mobile-nav.open{display:flex;position:fixed;top:70px;left:15px;right:15px;z-index:999;background:rgba(16,20,28,.97);
+  border:1px solid var(--line);border-radius:16px;padding:16px;flex-direction:column;gap:4px;box-shadow:var(--shadow)}
+.mobile-nav a{padding:12px;border-radius:10px}
+.mobile-nav a:hover{background:rgba(233,196,106,.12);color:var(--gold)}
+.hero-copy strong{color:var(--text)}
+.hero-stats{display:flex;gap:30px;margin-top:34px;flex-wrap:wrap}
+.stat strong{display:block;font-family:Georgia,serif;font-size:28px;color:var(--text)}
+.stat span{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted)}
+.hero-frame{border-radius:4px;transition:.45s}
+.hero-frame:hover{transform:rotate(-1deg) scale(1.015)}
+.art-card{border-radius:var(--card-radius);box-shadow:0 12px 35px rgba(0,0,0,.12)}
+.art-image-wrap img{height:430px}
+.art-card[hidden]{display:none!important}
+.collection-tools{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}
+.search-box{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:0 15px;min-width:260px}
+.search-box input{border:0;outline:0;background:transparent;color:var(--text);padding:11px 4px;width:100%}
+.collection-count{font-size:11px;color:var(--muted);letter-spacing:1px}
+.art-card:hover .art-number{background:var(--gold);color:#111}
+.view-btn{font-weight:700}
+.progress{box-shadow:0 0 12px rgba(var(--accent-rgb),.5)}
+.classic-stage{border-radius:20px;box-shadow:var(--shadow)}
+.slide-inner img{border-radius:12px}
+.slideshow-meta{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:14px;color:#777;font-size:12px}
+.story-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:45px}
+.story-card{border:1px solid var(--line);background:rgba(255,255,255,.025);padding:24px;border-radius:16px}
+.story-card h3{font-family:Georgia,serif;font-weight:400;font-size:25px;margin:8px 0}
+.story-card p{color:var(--muted);line-height:1.7;font-size:14px}
+.modal-box{border-radius:20px;overflow:hidden;box-shadow:0 35px 120px rgba(0,0,0,.55)}
+.modal-info{position:relative}
+.modal-nav{display:flex;gap:8px;margin-top:25px}
+.modal-nav button{border:1px solid var(--line);background:transparent;color:var(--text);padding:99px 14px;border-radius:999px;cursor:pointer}
+.modal-nav button:hover{background:var(--gold);color:#111}
+.music{border-radius:18px}
+.music-progress{height:3px;background:rgba(255,255,255,.12);border-radius:5px;margin-top:12px;overflow:hidden}
+.music-progress span{display:block;height:100%;width:0;background:var(--gold);transition:width .15s linear}
+.music-volume{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:11px;color:var(--muted)}
+.music-volume input{width:100%}
+footer{flex-wrap:wrap;gap:15px}
+.back-top{position:fixed;right:22px;bottom:125px;width:42px;height:42px;border:1px solid var(--line);border-radius:50%;
+ background:rgba(16,20,28,.86);color:#fff;cursor:pointer;opacity:0;pointer-events:none;transition:.3s;z-index:800}
+.back-top.show{opacity:1;pointer-events:auto}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#111;color:#fff;padding:11px 16px;border:1px solid var(--line);
+ border-radius:999px;opacity:0;pointer-events:none;transition:.3s;z-index:5000;font-size:12px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:950px){
+  .header-tools{margin-left:auto;margin-right:8px}
+  .story-grid{grid-template-columns:1fr}
+  .mobile-nav{display:none}
+  .mobile-nav.open{display:flex}
+}
+@media(max-width:600px){
+  .hero-stats{gap:18px}
+  .stat strong{font-size:23px}
+  .search-box{width:100%;min-width:0}
+  .collection-tools{display:block}
+  .collection-count{display:block;margin-top:10px}
+  .back-top{right:15px;bottom:105px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+/* NEW: Collections tab — River view. The original Collection section is intentionally preserved. */
+.collections-river-section{background:var(--bg);padding-top:110px}
+.river-head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:35px}
+.river-head h2{margin:0;font-family:Georgia,serif;font-size:clamp(42px,6vw,76px);font-weight:400;letter-spacing:-2px}
+.river-head p{max-width:520px;color:var(--muted);line-height:1.75;margin:0}
+.river-view{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:130px;grid-auto-flow:dense;gap:10px}
+.river-art{position:relative;overflow:hidden;border:1px solid var(--line);background:#0b0d11;cursor:pointer;min-height:0}
+.river-art img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1),filter .4s ease}
+.river-art::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),transparent 55%);opacity:0;transition:.35s}
+.river-art:hover img{transform:scale(1.045);filter:saturate(1.08)}
+.river-art:hover::after{opacity:1}
+.river-label{position:absolute;z-index:2;left:16px;right:16px;bottom:13px;color:#fff;font-size:13px;letter-spacing:.2px;opacity:0;transform:translateY(8px);transition:.35s}
+.river-art:hover .river-label{opacity:1;transform:none}
+/* River-style rhythm: different tile sizes create the flowing arrangement shown in the reference. */
+.river-art:nth-child(1){grid-column:span 4;grid-row:span 3}
+.river-art:nth-child(2){grid-column:span 3;grid-row:span 2}
+.river-art:nth-child(3){grid-column:span 3;grid-row:span 2}
+.river-art:nth-child(4){grid-column:span 2;grid-row:span 2}
+.river-art:nth-child(5){grid-column:span 3;grid-row:span 3}
+.river-art:nth-child(6){grid-column:span 3;grid-row:span 2}
+.river-art:nth-child(7){grid-column:span 3;grid-row:span 2}
+.river-art:nth-child(8){grid-column:span 3;grid-row:span 3}
+.river-art:nth-child(9){grid-column:span 3;grid-row:span 2}
+.river-art:nth-child(10){grid-column:span 3;grid-row:span 2}
+.river-art:nth-child(11){grid-column:span 4;grid-row:span 2}
+.river-art:nth-child(12){grid-column:span 3;grid-row:span 3}
+.river-art:nth-child(13){grid-column:span 3;grid-row:span 2}
+.river-art:nth-child(14){grid-column:span 3;grid-row:span 2}
+.river-art:nth-child(15){grid-column:span 4;grid-row:span 3}
+
+/* NEW: My Journey tab */
+.journey-section{background:var(--panel);border-top:1px solid var(--line)}
+.journey-grid{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr);gap:70px;align-items:center}
+.journey-photo{position:relative;border:1px solid var(--line);padding:10px;background:#0b0d11;box-shadow:0 25px 80px rgba(0,0,0,.25)}
+.journey-photo img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center top}
+.journey-photo::before{content:'MY JOURNEY';position:absolute;top:24px;left:24px;z-index:2;background:rgba(10,12,16,.82);border:1px solid var(--line);padding:8px 11px;font-size:10px;letter-spacing:2px;color:var(--gold)}
+.journey-copy .kicker{margin-bottom:10px}
+.journey-copy h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(44px,6vw,78px);line-height:.95;margin:0 0 25px;letter-spacing:-2px}
+.journey-copy p{color:var(--muted);line-height:1.9;max-width:720px}
+.journey-highlights{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:30px}
+.journey-highlight{border:1px solid var(--line);padding:20px;background:rgba(255,255,255,.02)}
+.journey-highlight strong{display:block;color:var(--text);margin-bottom:7px}
+.journey-highlight span{color:var(--muted);font-size:12px;line-height:1.6}
+
+@media(max-width:950px){
+  .river-view{grid-template-columns:repeat(6,1fr);grid-auto-rows:110px}
+  .river-art:nth-child(n){grid-column:span 2;grid-row:span 2}
+  .river-art:nth-child(1),.river-art:nth-child(5),.river-art:nth-child(8),.river-art:nth-child(12),.river-art:nth-child(15){grid-column:span 3;grid-row:span 3}
+  .journey-grid{grid-template-columns:1fr;gap:40px}
+  .journey-photo{max-width:520px}
+}
+@media(max-width:600px){
+  .river-head{display:block}
+  .river-head p{margin-top:15px}
+  .river-view{grid-template-columns:repeat(2,1fr);grid-auto-rows:180px;gap:8px}
+  .river-art:nth-child(n){grid-column:span 1;grid-row:span 1}
+  .river-art:nth-child(1),.river-art:nth-child(5),.river-art:nth-child(8),.river-art:nth-child(12),.river-art:nth-child(15){grid-column:span 2;grid-row:span 2}
+  .journey-highlights{grid-template-columns:1fr}
+}
+
+/* Behind the Canvas + Artist Journal + Exhibition Mode */
+.canvas-section,.journal-section{padding:115px 7vw;position:relative}.canvas-feature-grid{display:grid;gap:42px;margin-top:55px}.canvas-feature{display:grid;grid-template-columns:1.08fr .92fr;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.16)}.canvas-feature.reverse{grid-template-columns:.92fr 1.08fr}.canvas-feature.reverse .canvas-image-wrap{order:2}.canvas-feature.reverse .canvas-copy{order:1}.canvas-image-wrap{height:510px;position:relative;background:#050608;overflow:hidden}.canvas-image-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .8s ease}.canvas-feature:hover .canvas-image-wrap img{transform:scale(1.035)}.canvas-number{position:absolute;top:20px;left:20px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(10,12,16,.78);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:12px;letter-spacing:2px}.canvas-copy{padding:48px}.canvas-copy h3{font-family:Georgia,serif;font-weight:400;font-size:42px;margin:10px 0 20px}.canvas-copy p{color:var(--muted);line-height:1.8}.canvas-copy .btn{margin-top:10px}.process-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:55px;border-radius:20px;overflow:hidden}.process-strip>div{background:var(--panel);padding:28px}.process-strip span{display:block;font-size:11px;color:var(--gold);letter-spacing:2px;margin-bottom:14px}.process-strip strong{font-family:Georgia,serif;font-size:24px;font-weight:400}.process-strip p{color:var(--muted);font-size:13px;line-height:1.6}.journal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:55px}.journal-entry{background:var(--panel);border:1px solid var(--line);padding:32px;border-radius:20px;min-height:290px;display:flex;flex-direction:column}.journal-entry:hover{transform:translateY(-4px);transition:.3s}.journal-date{font-size:10px;letter-spacing:2px;color:var(--gold)}.journal-entry h3{font-family:Georgia,serif;font-size:29px;font-weight:400;margin:18px 0 12px}.journal-entry p{color:var(--muted);line-height:1.75;font-size:14px}.journal-toggle{margin-top:auto;border:0;background:none;color:var(--text);padding:12px 0;text-align:left;cursor:pointer;font-weight:700}.journal-toggle span{color:var(--gold);font-size:20px;margin-left:7px}.journal-more{display:none;border-top:1px solid var(--line);margin-top:5px;padding-top:10px}.journal-entry.open .journal-more{display:block}.journal-entry.open .journal-toggle span{display:inline-block;transform:rotate(45deg)}.journal-feature{background:linear-gradient(135deg,var(--panel),rgba(180,150,70,.08));border-color:rgba(180,150,70,.35)}.exhibition-overlay{position:fixed;inset:0;background:#050608;z-index:10000;display:none;color:#fff;overflow:hidden}.exhibition-overlay.open{display:block}.exhibition-topbar{position:absolute;top:0;left:0;right:0;padding:25px 34px;display:flex;justify-content:space-between;z-index:2;font-size:10px;letter-spacing:2px;color:#aaa}.exhibition-close{position:absolute;right:25px;top:48px;z-index:3;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.4);color:#fff;width:44px;height:44px;border-radius:50%;font-size:26px;cursor:pointer}.exhibition-stage{height:100%;display:flex;align-items:center;justify-content:center;gap:20px;padding:75px 70px 95px}.exhibition-frame{margin:0;width:min(1050px,82vw);height:calc(100vh - 170px);display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:center}.exhibition-frame img{width:100%;height:100%;object-fit:contain;background:#030405}.exhibition-frame figcaption{padding:18px 8px 0}.exhibition-frame h2{font-family:Georgia,serif;font-weight:400;font-size:34px;margin:5px 0}.exhibition-frame p{margin:0;color:#aaa;max-width:800px;line-height:1.5;font-size:13px}.exhibition-arrow{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:40px;line-height:1;cursor:pointer}.exhibition-arrow:hover{background:rgba(255,255,255,.14)}.exhibition-bottom{position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:28px;color:#777;font-size:10px;letter-spacing:1px}.exhibition-bottom button{border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;border-radius:999px;padding:8px 18px;cursor:pointer}@media(max-width:950px){.canvas-feature,.canvas-feature.reverse{grid-template-columns:1fr}.canvas-feature.reverse .canvas-image-wrap,.canvas-feature.reverse .canvas-copy{order:initial}.canvas-image-wrap{height:380px}.process-strip{grid-template-columns:repeat(2,1fr)}.journal-grid{grid-template-columns:1fr 1fr}.exhibition-stage{padding:80px 20px 95px}.exhibition-arrow{flex:0 0 45px}.exhibition-frame{width:75vw}}@media(max-width:600px){.canvas-section,.journal-section{padding:80px 20px}.canvas-copy{padding:30px}.canvas-copy h3{font-size:34px}.canvas-image-wrap{height:300px}.process-strip,.journal-grid{grid-template-columns:1fr}.exhibition-stage{gap:8px;padding-left:8px;padding-right:8px}.exhibition-arrow{width:40px;height:40px;font-size:31px}.exhibition-frame{width:calc(100vw - 90px);height:calc(100vh - 190px)}.exhibition-frame h2{font-size:25px}.exhibition-frame p{font-size:11px}.exhibition-bottom{gap:10px}.exhibition-bottom span{display:none}}
+</style>
 </head>
 <body>
-  <p>Loading Larry's Art Gallery…</p>
-  <p><a href="Index.html">Open the gallery</a></p>
+<div class="progress" id="progress"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="cursor-glow" id="cursorGlow"></div>
+<header id="header">
+<a aria-label="Larry Art home" class="logo" href="#home">
+<img alt="Larry's Art Gallery Logo" class="logo-img" src="IMG_20260629_140541.jpg"/>
+<span class="logo-text">Larry's Art Gallery</span>
+</a>
+<nav aria-label="Main navigation"><a href="#home">Home</a><a href="#collection">Collection</a><a href="#collections">River Gallery</a><a href="#classic">Slideshow</a><a href="#canvas">Behind the Canvas</a><a href="#journal">Artist Journal</a><a href="#story">Story</a><a href="#journey">My Journey</a></nav>
+<div class="header-tools">
+<button aria-label="Toggle light and dark theme" class="icon-btn" id="themeBtn" title="Toggle theme">☼</button>
+<button aria-controls="mobileNav" aria-expanded="false" class="menu" id="menuBtn">Menu</button>
+</div>
+</header>
+<nav aria-label="Mobile navigation" class="mobile-nav" id="mobileNav">
+<a href="#home">Home</a><a href="#collection">Collection</a><a href="#collections">River Gallery</a><a href="#classic">Slideshow</a><a href="#canvas">Behind the Canvas</a><a href="#journal">Artist Journal</a><a href="#story">Story</a><a href="#journey">My Journey</a>
+</nav>
+<main id="main">
+<section class="hero" id="home">
+<div class="hero-bg-slideshow" id="heroBgSlideshow">
+<div class="hero-bg-slide"><img alt="Featured artwork" src="photo.png"/></div>
+<div class="hero-bg-slide"><img alt="" src="Image_20260816_151313_663.jpeg"/></div>
+<div class="hero-bg-slide"><img alt="" src="IMG_20260806_000543_924.jpg"/></div>
+<div class="hero-bg-slide"><img alt="" src="20260425_142502.jpeg"/></div>
+<div class="hero-bg-slide"><img alt="" src="IMG_0081.jpeg"/></div>
+<div class="hero-bg-slide"><img alt="" src="Image_20260816_151313_525.jpeg"/></div>
+<div class="hero-bg-slide"><img alt="" src="IMG_0080.jpeg"/></div>
+<div class="hero-bg-slide"><img alt="" src="IMG_20260806_082205_792.jpg"/></div>
+<div class="hero-bg-slide"><img alt="" src="Image_20260816_151313_359.jpeg"/></div>
+<div class="hero-bg-slide"><img alt="" src="Image_20260816_151312_847.jpeg"/></div>
+<div class="hero-bg-slide"><img alt="" src="Image_20260816_151313_482.jpeg"/></div>
+<div class="hero-bg-slide"><img alt="" src="Image_20260816_151313_402.jpeg"/></div>
+</div>
+<button aria-label="Previous featured slide" class="hero-slide-control left" id="heroPrev">❮</button>
+<button aria-label="Next featured slide" class="hero-slide-control right" id="heroNext">❯</button>
+<button aria-label="Pause or resume featured slideshow" class="hero-slide-pause" id="heroPause">Pause Slides</button>
+<div class="hero-dots" id="heroDots"></div>
+<div class="hero-counter" id="heroCounter">ARTWORK 01 / 12</div>
+<div class="reveal">
+<div class="kicker">Complete Digital Exhibition · 2026</div>
+<h1>Art that<br/>speaks <em>nature.</em></h1>
+<p class="hero-copy">Welcome to Larry's Art Gallery — a digital exhibition where <strong>nature, culture, spirituality and personal expression</strong> meet on canvas.</p>
+<div aria-label="Exhibition statistics" class="hero-stats">
+<div class="stat"><strong>15</strong><span>Original works</span></div>
+<div class="stat"><strong>8s</strong><span>Slide interval</span></div>
+<div class="stat"><strong>2026</strong><span>Exhibition year</span></div>
+</div>
+<div class="hero-actions">
+<a class="btn primary" href="#collection">Explore collection →</a>
+<a class="btn secondary" href="#classic">Open slideshow</a>
+<button class="btn secondary" id="exhibitionModeBtn" type="button">Enter Exhibition Mode ↗</button>
+</div>
+</div>
+<div class="hero-art reveal">
+<div class="hero-frame"><img alt="Featured artwork" src="photo.png"/></div>
+<div class="hero-tag"><strong>FEATURED</strong><br/><span style="color:#aaa">A visual journey through expression</span></div>
+</div>
+</section>
+<section id="collection">
+<div class="section-head reveal">
+<div><div class="kicker">The collection</div><h2>Selected works</h2></div>
+<p>Browse every original artwork, filter the collection, and open each piece in a full artwork viewer.</p>
+</div>
+<div class="filters reveal">
+<button class="filter active" data-filter="all">All works</button>
+<button class="filter" data-filter="nature">Nature &amp; depth</button>
+<button class="filter" data-filter="expression">Expression</button>
+</div>
+<div class="collection-tools reveal">
+<label aria-label="Search artworks" class="search-box">
+<span>⌕</span><input autocomplete="off" id="artSearch" placeholder="Search artwork titles..." type="search"/>
+</label>
+<span class="collection-count" id="collectionCount">15 works shown</span>
+</div>
+<div class="gallery" id="gallery">
+<article class="art-card" data-category="expression">
+<div class="art-image-wrap">
+<img alt="Moonlit Serenity" loading="lazy" src="Image_20260816_151313_663.jpeg"/>
+<span class="art-number">01</span>
+</div>
+<div class="art-info">
+<span class="eyebrow">Original Artwork</span>
+<h3>Moonlit Serenity</h3>
+<p>A tranquil night scene where moonlight falls across a quiet riverside. The silhouetted trees, calm water and soft shoreline create a peaceful atmosphere, capturing the stillness that comes when nature and the human spirit exist in harmony.</p>
+<button class="view-btn" data-desc="A tranquil night scene where moonlight falls across a quiet riverside. The silhouetted trees, calm water and soft shoreline create a peaceful atmosphere, capturing the stillness that comes when nature and the human spirit exist in harmony." data-img="Image_20260816_151313_663.jpeg" data-title="Moonlit Serenity" type="button">View artwork →</button>
+</div>
+</article>
+<article class="art-card" data-category="expression">
+<div class="art-image-wrap">
+<img alt="The Sacred Totem" loading="lazy" src="Image_20260816_151313_402.jpeg"/>
+<span class="art-number">02</span>
+</div>
+<div class="art-info">
+<span class="eyebrow">Original Artwork</span>
+<h3>The Sacred Totem</h3>
+<p>A striking, totem-like expression filled with symbolic motifs, vibrant patterns, and layered text. The artwork explores themes of lineage, spiritual strength, and cultural identity.</p>
+<button class="view-btn" data-desc="A striking, totem-like expression filled with symbolic motifs, vibrant patterns, and layered text. The artwork explores themes of lineage, spiritual strength, and cultural identity." data-img="Image_20260816_151313_402.jpeg" data-title="The Sacred Totem" type="button">View artwork →</button>
+</div>
+</article>
+<article class="art-card" data-category="expression">
+<div class="art-image-wrap">
+<img alt="Baba Oluwa" loading="lazy" src="Image_20260816_151313_525.jpeg"/>
+<span class="art-number">03</span>
+</div>
+<div class="art-info">
+<span class="eyebrow">Original Artwork</span>
+<h3>Baba Oluwa</h3>
+<p>A majestic celebration of divine guardianship, weaving interwoven imagery to reflect humanity's reliance on supreme grace and providence.</p>
+<button class="view-btn" data-desc="A majestic celebration of divine guardianship, weaving interwoven imagery to reflect humanity's reliance on supreme grace and providence." data-img="Image_20260816_151313_525.jpeg" data-title="Baba Oluwa" type="button">View artwork →</button>
+</div>
+</article>
+<article class="art-card" data-category="nature">
+<div class="art-image-wrap">
+<img alt="Celestial Mountain Peak" loading="lazy" src="celestial.jpeg" style="width: 355px; height: 430px"/>
+<span class="art-number">04</span>
+</div>
+<div class="art-info">
+<span class="eyebrow">Original Artwork</span>
+<h3>Celestial Mountain Peak</h3>
+<p>A vivid landscape depicting vibrant, fiery hues streaming above snow-draped mountain peaks[cite: 1]. Dense evergreen forests frame a reflective river flowing into the foreground, capturing the dramatic energy and quiet majesty of the wilderness[cite: 1].</p>
+<button class="view-btn" data-desc="A vivid landscape depicting vibrant, fiery hues streaming above snow-draped mountain peaks. Dense evergreen forests frame a reflective river flowing into the foreground, capturing the dramatic energy and quiet majesty of the wilderness." data-img="celestial.jpeg" data-title="Celestial Mountain Peak" type="button">View artwork →</button>
+</div>
+</article>
+<article class="art-card" data-category="nature">
+<div class="art-image-wrap">
+<img alt="In The Deep" loading="lazy" src="IMG_0081.jpeg"/>
+<span class="art-number">05</span>
+</div>
+<div class="art-info">
+<span class="eyebrow">Original Artwork</span>
+<h3>In The Deep</h3>
+<p>A poetic dive into the unseen depths of nature and mind, unearthing hidden treasures and mysteries lurking beneath the surface.</p>
+<button class="view-btn" data-desc="A poetic dive into the unseen depths of nature and mind, unearthing hidden treasures and mysteries lurking beneath the surface." data-img="IMG_0081.jpeg" data-title="In The Deep" type="button">View artwork →</button>
+</div>
+</article>
+<article class="art-card" data-category="nature">
+<div class="art-image-wrap">
+<img alt="The African Breeze" loading="lazy" src="IMG_20260806_000543_924.jpg"/>
+<span class="art-number">06</span>
+</div>
+<div class="art-info">
+<span class="eyebrow">Original Artwork</span>
+<h3>The African Breeze: The Over SaaBi</h3>
+<p>Invigorating tones evoke the refreshing, soul-soothing winds across continental landscapes, offering a comforting respite from daily anxieties.</p>
+<button class="view-btn" data-desc="Invigorating tones evoke the refreshing, soul-soothing winds across continental landscapes, offering a comforting respite from daily anxieties." data-img="IMG_20260806_000543_924.jpg" data-title="The African Breeze: The Over SaaBi" type="button">View artwork →</button>
+</div>
+</article>
+<article class="art-card" data-category="expression">
+<div class="art-image-wrap">
+<img alt="Hope" loading="lazy" src="Image_20260816_151313_482.jpeg"/>
+<span class="art-number">07</span>
+</div>
+<div class="art-info">
+<span class="eyebrow">Original Artwork</span>
+<h3>Hope</h3>
+<p>A luminous portrayal of optimism, reminding us that steady light always breaks through dark horizons to inspire creative rebirth.</p>
+<button class="view-btn" data-desc="A luminous portrayal of optimism, reminding us that steady light always breaks through dark horizons to inspire creative rebirth." data-img="Image_20260816_151313_482.jpeg" data-title="Hope" type="button">View artwork →</button>
+</div>
+</article>
+<article class="art-card" data-category="nature">
+<div class="art-image-wrap">
+<img alt="Where Nature Meets Beauty" loading="lazy" src="IMG_20260806_082205_792.jpg"/>
+<span class="art-number">08</span>
+</div>
+<div class="art-info">
+<span class="eyebrow">Original Artwork</span>
+<h3>Where Nature Meets Beauty</h3>
+<p>A rich composition capturing organic splendor, illustrating the seamless union between raw earthly elements and refined aesthetics.</p>
+<button class="view-btn" data-desc="A rich composition capturing organic splendor, illustrating the seamless union between raw earthly elements and refined aesthetics." data-img="IMG_20260806_082205_792.jpg" data-title="Where Nature Meets Beauty" type="button">View artwork →</button>
+</div>
+</article>
+<article class="art-card" data-category="nature">
+<div class="art-image-wrap">
+<img alt="The Red Valley" loading="lazy" src="Image_20260816_151312_847.jpeg"/>
+<span class="art-number">09</span>
+</div>
+<div class="art-info">
+<span class="eyebrow">Original Artwork</span>
+<h3>The Red Valley: Ancestral Homes</h3>
+<p>An evocative retrospective honoring traditional heritage, displaying timeless cultural roots and peaceful community living.</p>
+<button class="view-btn" data-desc="An evocative retrospective honoring traditional heritage, displaying timeless cultural roots and peaceful community living." data-img="Image_20260816_151312_847.jpeg" data-title="The Red Valley: Ancestral Homes" type="button">View artwork →</button>
+</div>
+</article>
+<article class="art-card" data-category="nature">
+<div class="art-image-wrap">
+<img alt="Growth in Expression" loading="lazy" src="IMG_0084.jpeg"/>
+<span class="art-number">10</span>
+</div>
+<div class="art-info">
+<span class="eyebrow">Original Artwork</span>
+<h3>Growth in Expression</h3>
+<p>An exploration of how caring for plants can inspire creative expression. The artwork reflects the connection between cultivation, patience and artistic growth, showing how observing nature can become a source of ideas, colour and personal expression.</p>
+<button class="view-btn" data-desc="An exploration of how caring for plants can inspire creative expression. The artwork reflects the connection between cultivation, patience and artistic growth, showing how observing nature can become a source of ideas, colour and personal expression." data-img="IMG_0084.jpeg" data-title="Growth in Expression" type="button">View artwork →</button>
+</div>
+</article>
+<article class="art-card" data-category="nature">
+<div class="art-image-wrap">
+<img alt="The Deep Rooted" loading="lazy" src="20260425_142502.jpeg"/>
+<span class="art-number">11</span>
+</div>
+<div class="art-info">
+<span class="eyebrow">Original Artwork</span>
+<h3>The Deep Rooted</h3>
+<p>An ode to ancestral foundations and inner fortitude, illustrating how unshakeable roots nurture vibrant new growth through all seasons.</p>
+<button class="view-btn" data-desc="An ode to ancestral foundations and inner fortitude, illustrating how unshakeable roots nurture vibrant new growth through all seasons." data-img="20260425_142502.jpeg" data-title="The Deep Rooted" type="button">View artwork →</button>
+</div>
+</article>
+<article class="art-card" data-category="nature">
+<div class="art-image-wrap">
+<img alt="Nature in Expression" loading="lazy" src="Image_20260816_151313_319.jpeg"/>
+<span class="art-number">12</span>
+</div>
+<div class="art-info">
+<span class="eyebrow">Original Artwork</span>
+<h3>Nature in Expression</h3>
+<p>A vibrant composition inspired by nature, combining flowing organic forms, potted plants and bold contrasting colours. The artwork explores the connection between natural growth and creative expression.</p>
+<button class="view-btn" data-desc="A vibrant composition inspired by nature, combining flowing organic forms, potted plants and bold contrasting colours. The artwork explores the connection between natural growth and creative expression." data-img="Image_20260816_151313_319.jpeg" data-title="Nature in Expression" type="button">View artwork →</button>
+</div>
+</article>
+<article class="art-card" data-category="expression">
+<div class="art-image-wrap">
+<img alt="Red Horn" loading="lazy" src="IMG_0080.jpeg"/>
+<span class="art-number">13</span>
+</div>
+<div class="art-info">
+<span class="eyebrow">Original Artwork</span>
+<h3>Red Horn: The World Up There</h3>
+<p>A striking commentary on societal hierarchies versus natural harmony, depicting elevated perspectives free from envy and modern divide.</p>
+<button class="view-btn" data-desc="A striking commentary on societal hierarchies versus natural harmony, depicting elevated perspectives free from envy and modern divide." data-img="IMG_0080.jpeg" data-title="Red Horn: The World Up There" type="button">View artwork →</button>
+</div>
+</article>
+<article class="art-card" data-category="expression">
+<div class="art-image-wrap">
+<img alt="On God" loading="lazy" src="Image_20260816_151313_359.jpeg"/>
+<span class="art-number">14</span>
+</div>
+<div class="art-info">
+<span class="eyebrow">Original Artwork</span>
+<h3>ON God</h3>
+<p>A profound expression of faith and ecological reverence, honoring the delicate balance between natural sanctuaries and divine creation.</p>
+<button class="view-btn" data-desc="A profound expression of faith and ecological reverence, honoring the delicate balance between natural sanctuaries and divine creation." data-img="Image_20260816_151313_359.jpeg" data-title="ON God" type="button">View artwork →</button>
+</div>
+</article>
+<article class="art-card" data-category="nature">
+<div class="art-image-wrap">
+<img alt="Blooming Expression" loading="lazy" src="20260821_044806.jpeg"/>
+<span class="art-number">15</span>
+</div>
+<div class="art-info">
+<span class="eyebrow">Original Artwork</span>
+<h3>Blooming Expression</h3>
+<p>A vibrant study of plant life and creative growth, featuring a colourful potted plant with bold green leaves and expressive red, yellow and pink forms against a vivid blue ground. The contrasting colours and organic shapes celebrate the energy of nature and the way observing plants can inspire imagination and artistic expression.</p>
+<button class="view-btn" data-desc="A vibrant study of plant life and creative growth, featuring a colourful potted plant with bold green leaves and expressive red, yellow and pink forms against a vivid blue ground. The contrasting colours and organic shapes celebrate the energy of nature and the way observing plants can inspire imagination and artistic expression." data-img="20260821_044806.jpeg" data-title="Blooming Expression" type="button">View artwork →</button>
+</div>
+</article>
+</div>
+<section class="classic" id="classic">
+<div class="section-head reveal">
+<div><div class="kicker">Original experience preserved</div><h2>Classic slideshow</h2></div>
+<p>The original full-screen slideshow concept is kept here, upgraded with smoother transitions and an exact 8-second interval.</p>
+</div>
+<div class="classic-stage" id="classicStage">
+<button aria-label="Previous slide" class="slide-arrow left" id="slidePrev">❮</button>
+<button aria-label="Next slide" class="slide-arrow right" id="slideNext">❯</button>
+<button class="slide-pause" id="slidePause">Pause slides</button>
+<div class="slide active">
+<div class="slide-inner">
+<div>
+<div class="slide-count">SLIDE 01 / 11</div>
+<h3>Moonlit Serenity</h3>
+<p>A tranquil night scene where moonlight falls across a quiet riverside. The silhouetted trees, calm water and soft shoreline create a peaceful atmosphere, capturing the stillness that comes when nature and the human spirit exist in harmony.</p>
+<button class="btn primary view-from-slide" data-desc="A tranquil night scene where moonlight falls across a quiet riverside. The silhouetted trees, calm water and soft shoreline create a peaceful atmosphere, capturing the stillness that comes when nature and the human spirit exist in harmony." data-img="Image_20260816_151313_663.jpeg" data-title="Moonlit Serenity">View artwork</button>
+</div>
+<img alt="Moonlit Serenity" loading="lazy" src="Image_20260816_151313_663.jpeg"/>
+</div>
+</div>
+<div class="slide">
+<div class="slide-inner">
+<div>
+<div class="slide-count">SLIDE 02 / 11</div>
+<h3>The African Breeze: The Over SaaBi</h3>
+<p>Invigorating tones evoke the refreshing, soul-soothing winds across continental landscapes, offering a comforting respite from daily anxieties.</p>
+<button class="btn primary view-from-slide" data-desc="Invigorating tones evoke the refreshing, soul-soothing winds across continental landscapes, offering a comforting respite from daily anxieties." data-img="IMG_20260806_000543_924.jpg" data-title="The African Breeze: The Over SaaBi">View artwork</button>
+</div>
+<img alt="The African Breeze" loading="lazy" src="IMG_20260806_000543_924.jpg"/>
+</div>
+</div>
+<div class="slide">
+<div class="slide-inner">
+<div>
+<div class="slide-count">SLIDE 03 / 11</div>
+<h3>The Deep Rooted</h3>
+<p>An ode to ancestral foundations and inner fortitude, illustrating how unshakeable roots nurture vibrant new growth through all seasons.</p>
+<button class="btn primary view-from-slide" data-desc="An ode to ancestral foundations and inner fortitude, illustrating how unshakeable roots nurture vibrant new growth through all seasons." data-img="20260425_142502.jpeg" data-title="The Deep Rooted">View artwork</button>
+</div>
+<img alt="The Deep Rooted" loading="lazy" src="20260425_142502.jpeg"/>
+</div>
+</div>
+<div class="slide">
+<div class="slide-inner">
+<div>
+<div class="slide-count">SLIDE 04 / 11</div>
+<h3>In The Deep</h3>
+<p>A poetic dive into the unseen depths of nature and mind, unearthing hidden treasures and mysteries lurking beneath the surface.</p>
+<button class="btn primary view-from-slide" data-desc="A poetic dive into the unseen depths of nature and mind, unearthing hidden treasures and mysteries lurking beneath the surface." data-img="IMG_0081.jpeg" data-title="In The Deep">View artwork</button>
+</div>
+<img alt="In The Deep" loading="lazy" src="IMG_0081.jpeg"/>
+</div>
+</div>
+<div class="slide">
+<div class="slide-inner">
+<div>
+<div class="slide-count">SLIDE 05 / 11</div>
+<h3>Baba Oluwa</h3>
+<p>A majestic celebration of divine guardianship, weaving interwoven imagery to reflect humanity's reliance on supreme grace and providence.</p>
+<button class="btn primary view-from-slide" data-desc="A majestic celebration of divine guardianship, weaving interwoven imagery to reflect humanity's reliance on supreme grace and providence." data-img="Image_20260816_151313_525.jpeg" data-title="Baba Oluwa">View artwork</button>
+</div>
+<img alt="Baba Oluwa" loading="lazy" src="Image_20260816_151313_525.jpeg"/>
+</div>
+</div>
+<div class="slide">
+<div class="slide-inner">
+<div>
+<div class="slide-count">SLIDE 06 / 11</div>
+<h3>Red Horn: The World Up There</h3>
+<p>A striking commentary on societal hierarchies versus natural harmony, depicting elevated perspectives free from envy and modern divide.</p>
+<button class="btn primary view-from-slide" data-desc="A striking commentary on societal hierarchies versus natural harmony, depicting elevated perspectives free from envy and modern divide." data-img="IMG_0080.jpeg" data-title="Red Horn: The World Up There">View artwork</button>
+</div>
+<img alt="Red Horn" loading="lazy" src="IMG_0080.jpeg"/>
+</div>
+</div>
+<div class="slide">
+<div class="slide-inner">
+<div>
+<div class="slide-count">SLIDE 07 / 11</div>
+<h3>Where Nature Meets Beauty</h3>
+<p>A rich composition capturing organic splendor, illustrating the seamless union between raw earthly elements and refined aesthetics.</p>
+<button class="btn primary view-from-slide" data-desc="A rich composition capturing organic splendor, illustrating the seamless union between raw earthly elements and refined aesthetics." data-img="IMG_20260806_082205_792.jpg" data-title="Where Nature Meets Beauty">View artwork</button>
+</div>
+<img alt="Where Nature Meets Beauty" loading="lazy" src="IMG_20260806_082205_792.jpg"/>
+</div>
+</div>
+<div class="slide">
+<div class="slide-inner">
+<div>
+<div class="slide-count">SLIDE 08 / 11</div>
+<h3>ON God</h3>
+<p>A profound expression of faith and ecological reverence, honoring the delicate balance between natural sanctuaries and divine creation.</p>
+<button class="btn primary view-from-slide" data-desc="A profound expression of faith and ecological reverence, honoring the delicate balance between natural sanctuaries and divine creation." data-img="Image_20260816_151313_359.jpeg" data-title="ON God">View artwork</button>
+</div>
+<img alt="On God" loading="lazy" src="Image_20260816_151313_359.jpeg"/>
+</div>
+</div>
+<div class="slide">
+<div class="slide-inner">
+<div>
+<div class="slide-count">SLIDE 09 / 11</div>
+<h3>The Red Valley: Ancestral Homes</h3>
+<p>An evocative retrospective honoring traditional heritage, displaying timeless cultural roots and peaceful community living.</p>
+<button class="btn primary view-from-slide" data-desc="An evocative retrospective honoring traditional heritage, displaying timeless cultural roots and peaceful community living." data-img="Image_20260816_151312_847.jpeg" data-title="The Red Valley: Ancestral Homes">View artwork</button>
+</div>
+<img alt="The Red Valley" loading="lazy" src="Image_20260816_151312_847.jpeg"/>
+</div>
+</div>
+<div class="slide">
+<div class="slide-inner">
+<div>
+<div class="slide-count">SLIDE 10 / 11</div>
+<h3>Hope</h3>
+<p>A luminous portrayal of optimism, reminding us that steady light always breaks through dark horizons to inspire creative rebirth.</p>
+<button class="btn primary view-from-slide" data-desc="A luminous portrayal of optimism, reminding us that steady light always breaks through dark horizons to inspire creative rebirth." data-img="Image_20260816_151313_482.jpeg" data-title="Hope">View artwork</button>
+</div>
+<img alt="Hope" loading="lazy" src="Image_20260816_151313_482.jpeg"/>
+</div>
+</div>
+<div class="slide">
+<div class="slide-inner">
+<div>
+<div class="slide-count">SLIDE 11 / 11</div>
+<h3>The Sacred Totem</h3>
+<p>A striking, totem-like expression filled with symbolic motifs, vibrant patterns, and layered text. The artwork explores themes of lineage, spiritual strength, and cultural identity.</p>
+<button class="btn primary view-from-slide" data-desc="A striking, totem-like expression filled with symbolic motifs, vibrant patterns, and layered text. The artwork explores themes of lineage, spiritual strength, and cultural identity." data-img="Image_20260816_151313_402.jpeg" data-title="The Sacred Totem">View artwork</button>
+</div>
+<img alt="The Sacred Totem" loading="lazy" src="Image_20260816_151313_402.jpeg"/>
+</div>
+</div>
+</div>
+<p style="color:#777;font-size:12px;margin-top:15px">Tip: use ← and → to navigate, and Space to pause/resume.</p>
+</section>
+<section class="journey-section" id="journey"><div class="journey-grid"><div class="journey-photo reveal"><img alt="Larry — artist and creator of Larry's Art Gallery" loading="lazy" src="photo.png"/></div><div class="journey-copy reveal"><div class="kicker">My Journey</div><h2>From nature <em>to canvas.</em></h2><p>I’m Larry, the creator behind this digital art gallery. My journey through art is about learning to observe the world more carefully and turning what I see, feel and experience into visual expression. Nature, culture, spirituality and personal ideas all influence the way I approach my work.</p><p>This gallery brings that journey into a digital space. Each artwork represents a different moment of exploration, while the exhibition itself documents how physical artworks can be presented, organised and experienced online.</p><div class="journey-highlights"><div class="journey-highlight"><strong>01 · Observe</strong><span>Look closely at nature, people, colour, texture and place.</span></div><div class="journey-highlight"><strong>02 · Create</strong><span>Turn observations and ideas into personal visual expression.</span></div><div class="journey-highlight"><strong>03 · Share</strong><span>Use the gallery to let others explore the work and the story behind it.</span></div></div></div></div></section>
+<section class="canvas-section" id="canvas">
+  <div class="section-head reveal"><div><div class="kicker">The making of the work</div><h2>Behind the Canvas</h2></div><p>Go beyond the finished image and explore the ideas, observations and creative choices that shape the exhibition.</p></div>
+  <div class="canvas-feature-grid">
+    <article class="canvas-feature reveal"><div class="canvas-image-wrap"><img src="celestial.jpeg" alt="Celestial Mountain Peak" loading="lazy"><span class="canvas-number">01</span></div><div class="canvas-copy"><span class="eyebrow">Landscape · Observation</span><h3>Celestial Mountain Peak</h3><p><strong>Inspiration:</strong> A dramatic meeting of mountains, forest, flowing water and intense colour.</p><p><strong>Creative idea:</strong> The work turns a natural landscape into a scene with energy, depth and movement.</p><button class="btn secondary canvas-view" data-title="Celestial Mountain Peak" data-img="celestial.jpeg" data-desc="A vivid landscape depicting vibrant, fiery hues streaming above snow-draped mountain peaks. Dense evergreen forests frame a reflective river flowing into the foreground, capturing the dramatic energy and quiet majesty of the wilderness.">View the artwork →</button></div></article>
+    <article class="canvas-feature reverse reveal"><div class="canvas-image-wrap"><img src="IMG_0084.jpeg" alt="Growth in Expression" loading="lazy"><span class="canvas-number">02</span></div><div class="canvas-copy"><span class="eyebrow">Nature · Growth</span><h3>Growth in Expression</h3><p><strong>Inspiration:</strong> The relationship between plant cultivation, patience and artistic growth.</p><p><strong>Creative idea:</strong> Observing natural growth becomes a way of thinking about how creative ideas develop over time.</p><button class="btn secondary canvas-view" data-title="Growth in Expression" data-img="IMG_0084.jpeg" data-desc="An exploration of how caring for plants can inspire creative expression. The artwork reflects the connection between cultivation, patience and artistic growth, showing how observing nature can become a source of ideas, colour and personal expression.">View the artwork →</button></div></article>
+    <article class="canvas-feature reveal"><div class="canvas-image-wrap"><img src="Image_20260816_151313_663.jpeg" alt="Moonlit Serenity" loading="lazy"><span class="canvas-number">03</span></div><div class="canvas-copy"><span class="eyebrow">Atmosphere · Reflection</span><h3>Moonlit Serenity</h3><p><strong>Inspiration:</strong> Stillness, moonlight, water and the quiet relationship between landscape and emotion.</p><p><strong>Creative idea:</strong> The composition uses a peaceful natural setting to create a reflective mood.</p><button class="btn secondary canvas-view" data-title="Moonlit Serenity" data-img="Image_20260816_151313_663.jpeg" data-desc="A tranquil night scene where moonlight falls across a quiet riverside. The silhouetted trees, calm water and soft shoreline create a peaceful atmosphere, capturing the stillness that comes when nature and the human spirit exist in harmony.">View the artwork →</button></div></article>
+    <article class="canvas-feature reverse reveal"><div class="canvas-image-wrap"><img src="Image_20260816_151313_482.jpeg" alt="Hope" loading="lazy"><span class="canvas-number">04</span></div><div class="canvas-copy"><span class="eyebrow">Expression · Hope</span><h3>Hope</h3><p><strong>Inspiration:</strong> The idea that light, optimism and possibility can emerge even from difficult or uncertain moments.</p><p><strong>Creative idea:</strong> <em>Hope</em> transforms that feeling into a visual reminder that darkness does not have to be the final part of the story.</p><button class="btn secondary canvas-view" data-title="Hope" data-img="Image_20260816_151313_482.jpeg" data-desc="A luminous portrayal of optimism, reminding us that steady light always breaks through dark horizons to inspire creative rebirth.">View the artwork →</button></div></article>
+  </div>
+  <div class="process-strip reveal"><div><span>01</span><strong>Observe</strong><p>Notice patterns, colours, forms and moments in nature.</p></div><div><span>02</span><strong>Interpret</strong><p>Turn those observations into a personal visual idea.</p></div><div><span>03</span><strong>Create</strong><p>Develop the idea through artistic expression and experimentation.</p></div><div><span>04</span><strong>Share</strong><p>Present the finished work as part of a digital exhibition.</p></div></div>
+</section>
+<section class="journal-section" id="journal">
+  <div class="section-head reveal"><div><div class="kicker">Notes from the artist</div><h2>Artist Journal</h2></div><p>A collection of short exhibition notes about observing, creating and turning a physical art project into a digital experience.</p></div>
+  <div class="journal-grid">
+    <article class="journal-entry reveal"><span class="journal-date">ENTRY 01</span><h3>The Beginning</h3><p>The exhibition starts with a simple idea: nature can be more than something we look at. It can become a source of colour, patterns, stories and creative direction.</p><button class="journal-toggle" type="button">Read note <span>+</span></button><div class="journal-more"><p>The goal is to create a space where the artwork and the ideas behind it can be experienced together.</p></div></article>
+    <article class="journal-entry reveal"><span class="journal-date">ENTRY 02</span><h3>Learning to Observe</h3><p>Looking closely changes what we notice. Texture, light, movement, landscape and growth can all become starting points for visual expression.</p><button class="journal-toggle" type="button">Read note <span>+</span></button><div class="journal-more"><p>Observation becomes part of the creative process because it gives the artist more details to interpret and transform.</p></div></article>
+    <article class="journal-entry reveal"><span class="journal-date">ENTRY 03</span><h3>From Nature to Canvas</h3><p>The physical artwork is where an idea becomes visible. Each piece is a different interpretation rather than a simple copy of what was observed.</p><button class="journal-toggle" type="button">Read note <span>+</span></button><div class="journal-more"><p>The exhibition connects these visual interpretations with a digital environment so the viewer can explore them in a different way.</p></div></article>
+    <article class="journal-entry reveal"><span class="journal-date">ENTRY 04</span><h3>Building the Digital Gallery</h3><p>The website became another part of the creative process: organising artworks, adding a viewer, creating a slideshow and designing different ways to explore the collection.</p><button class="journal-toggle" type="button">Read note <span>+</span></button><div class="journal-more"><p>The River of Art, the artwork viewer and Exhibition Mode turn the website into more than a storage space for images.</p></div></article>
+    <article class="journal-entry reveal"><span class="journal-date">ENTRY 05</span><h3>What the Exhibition Means</h3><p>The final gallery brings together nature, personal expression and digital presentation in one experience.</p><button class="journal-toggle" type="button">Read note <span>+</span></button><div class="journal-more"><p>The aim is for every visitor to find a different connection with the artworks and the journey behind them.</p></div></article>
+    <article class="journal-entry journal-feature reveal"><span class="journal-date">FINAL NOTE</span><h3>Every artwork is a different way of seeing.</h3><p>The gallery is not only about finished paintings. It is about observation, interpretation, growth and the courage to turn an idea into something others can experience.</p><button class="btn primary" id="journalExhibitionBtn" type="button">Enter Exhibition Mode →</button></article>
+  </div>
+</section>
+<section class="about" id="story">
+<div class="reveal"><div class="kicker">The story</div><h2>From<br/>nature<br/>to canvas.</h2></div>
+<div class="reveal">
+<p>This gallery presents art as a way of observing the world and translating experiences into visual language. The works bring together natural imagery, cultural memory, spirituality and personal interpretation.</p>
+<p>The exhibition is designed as a digital space rather than simply a collection of images. The original slideshow and music experience remain available alongside the new gallery system.</p>
+<div class="quote">“Every artwork is a different way of seeing.”</div>
+<div class="story-grid">
+<article class="story-card"><span class="eyebrow">01 · Observe</span><h3>Look closely.</h3><p>Nature becomes a starting point for noticing light, texture, place, memory and emotion.</p></article>
+<article class="story-card"><span class="eyebrow">02 · Interpret</span><h3>Find meaning.</h3><p>Each work translates an experience into a visual idea rather than simply reproducing what is seen.</p></article>
+<article class="story-card"><span class="eyebrow">03 · Express</span><h3>Make it yours.</h3><p>The exhibition connects the physical artwork with a digital space designed for exploration.</p></article>
+</div>
+</div>
+</section>
+</section><section class="collections-river-section" id="collections"><div class="river-head reveal"><div><div class="kicker">The collections view</div><h2>River of Art</h2></div><p>A visual stream of every original artwork. Select any piece to open the same View Artwork experience used in the main gallery.</p></div><div class="river-view reveal" id="riverView"><button aria-label="View Moonlit Serenity" class="river-art" data-desc="A tranquil night scene where moonlight falls across a quiet riverside. The silhouetted trees, calm water and soft shoreline create a peaceful atmosphere, capturing the stillness that comes when nature and the human spirit exist in harmony." data-img="Image_20260816_151313_663.jpeg" data-title="Moonlit Serenity" type="button"><img alt="Moonlit Serenity" loading="lazy" src="Image_20260816_151313_663.jpeg"/><span class="river-label">Moonlit Serenity</span></button><button aria-label="View The Sacred Totem" class="river-art" data-desc="A striking, totem-like expression filled with symbolic motifs, vibrant patterns, and layered text. The artwork explores themes of lineage, spiritual strength, and cultural identity." data-img="Image_20260816_151313_402.jpeg" data-title="The Sacred Totem" type="button"><img alt="The Sacred Totem" loading="lazy" src="Image_20260816_151313_402.jpeg"/><span class="river-label">The Sacred Totem</span></button><button aria-label="View Baba Oluwa" class="river-art" data-desc="A majestic celebration of divine guardianship, weaving interwoven imagery to reflect humanity's reliance on supreme grace and providence." data-img="Image_20260816_151313_525.jpeg" data-title="Baba Oluwa" type="button"><img alt="Baba Oluwa" loading="lazy" src="Image_20260816_151313_525.jpeg"/><span class="river-label">Baba Oluwa</span></button><button aria-label="View Celestial Mountain Peak" class="river-art" data-desc="A vivid landscape depicting vibrant, fiery hues streaming above snow-draped mountain peaks. Dense evergreen forests frame a reflective river flowing into the foreground, capturing the dramatic energy and quiet majesty of the wilderness." data-img="celestial.jpeg" data-title="Celestial Mountain Peak" type="button"><img alt="Celestial Mountain Peak" loading="lazy" src="celestial.jpeg"/><span class="river-label">Celestial Mountain Peak</span></button><button aria-label="View In The Deep" class="river-art" data-desc="A poetic dive into the unseen depths of nature and mind, unearthing hidden treasures and mysteries lurking beneath the surface." data-img="IMG_0081.jpeg" data-title="In The Deep" type="button"><img alt="In The Deep" loading="lazy" src="IMG_0081.jpeg"/><span class="river-label">In The Deep</span></button><button aria-label="View The African Breeze: The Over SaaBi" class="river-art" data-desc="Invigorating tones evoke the refreshing, soul-soothing winds across continental landscapes, offering a comforting respite from daily anxieties." data-img="IMG_20260806_000543_924.jpg" data-title="The African Breeze: The Over SaaBi" type="button"><img alt="The African Breeze" loading="lazy" src="IMG_20260806_000543_924.jpg"/><span class="river-label">The African Breeze: The Over SaaBi</span></button><button aria-label="View Hope" class="river-art" data-desc="A luminous portrayal of optimism, reminding us that steady light always breaks through dark horizons to inspire creative rebirth." data-img="Image_20260816_151313_482.jpeg" data-title="Hope" type="button"><img alt="Hope" loading="lazy" src="Image_20260816_151313_482.jpeg"/><span class="river-label">Hope</span></button><button aria-label="View Where Nature Meets Beauty" class="river-art" data-desc="A rich composition capturing organic splendor, illustrating the seamless union between raw earthly elements and refined aesthetics." data-img="IMG_20260806_082205_792.jpg" data-title="Where Nature Meets Beauty" type="button"><img alt="Where Nature Meets Beauty" loading="lazy" src="IMG_20260806_082205_792.jpg"/><span class="river-label">Where Nature Meets Beauty</span></button><button aria-label="View The Red Valley: Ancestral Homes" class="river-art" data-desc="An evocative retrospective honoring traditional heritage, displaying timeless cultural roots and peaceful community living." data-img="Image_20260816_151312_847.jpeg" data-title="The Red Valley: Ancestral Homes" type="button"><img alt="The Red Valley" loading="lazy" src="Image_20260816_151312_847.jpeg"/><span class="river-label">The Red Valley: Ancestral Homes</span></button><button aria-label="View Growth in Expression" class="river-art" data-desc="An exploration of how caring for plants can inspire creative expression. The artwork reflects the connection between cultivation, patience and artistic growth, showing how observing nature can become a source of ideas, colour and personal expression." data-img="IMG_0084.jpeg" data-title="Growth in Expression" type="button"><img alt="Growth in Expression" loading="lazy" src="IMG_0084.jpeg"/><span class="river-label">Growth in Expression</span></button><button aria-label="View The Deep Rooted" class="river-art" data-desc="An ode to ancestral foundations and inner fortitude, illustrating how unshakeable roots nurture vibrant new growth through all seasons." data-img="20260425_142502.jpeg" data-title="The Deep Rooted" type="button"><img alt="The Deep Rooted" loading="lazy" src="20260425_142502.jpeg"/><span class="river-label">The Deep Rooted</span></button><button aria-label="View Nature in Expression" class="river-art" data-desc="A vibrant composition inspired by nature, combining flowing organic forms, potted plants and bold contrasting colours. The artwork explores the connection between natural growth and creative expression." data-img="Image_20260816_151313_319.jpeg" data-title="Nature in Expression" type="button"><img alt="Nature in Expression" loading="lazy" src="Image_20260816_151313_319.jpeg"/><span class="river-label">Nature in Expression</span></button><button aria-label="View Red Horn: The World Up There" class="river-art" data-desc="A striking commentary on societal hierarchies versus natural harmony, depicting elevated perspectives free from envy and modern divide." data-img="IMG_0080.jpeg" data-title="Red Horn: The World Up There" type="button"><img alt="Red Horn" loading="lazy" src="IMG_0080.jpeg"/><span class="river-label">Red Horn: The World Up There</span></button><button aria-label="View ON God" class="river-art" data-desc="A profound expression of faith and ecological reverence, honoring the delicate balance between natural sanctuaries and divine creation." data-img="Image_20260816_151313_359.jpeg" data-title="ON God" type="button"><img alt="On God" loading="lazy" src="Image_20260816_151313_359.jpeg"/><span class="river-label">ON God</span></button><button aria-label="View Blooming Expression" class="river-art" data-desc="A vibrant study of plant life and creative growth, featuring a colourful potted plant with bold green leaves and expressive red, yellow and pink forms against a vivid blue ground. The contrasting colours and organic shapes celebrate the energy of nature and the way observing plants can inspire imagination and artistic expression." data-img="20260821_044806.jpeg" data-title="Blooming Expression" type="button"><img alt="Blooming Expression" loading="lazy" src="20260821_044806.jpeg"/><span class="river-label">Blooming Expression</span></button></div></section></main>
+<footer><span>© 2026 Larry's Art Gallery</span><span>Digital exhibition · Personal creative work</span></footer>
+<div class="music" id="musicPanel">
+<div class="music-top"><span class="music-title">♪ EXHIBITION SOUNDTRACK</span><span class="music-status" id="musicStatus">Ready</span></div>
+<audio autoplay="" id="bgMusic" playsinline="" preload="auto"></audio>
+<div class="music-progress"><span id="musicProgress"></span></div>
+<div class="music-controls">
+<button id="prevBtn">⏮ Previous</button>
+<button id="playPauseBtn">▶ Play</button>
+<button id="nextBtn">Next ⏭</button>
+</div>
+<label class="music-volume">Volume <input id="volumeRange" max="1" min="0" step=".01" type="range" value=".55"/></label>
+</div>
+<button aria-label="Back to top" class="back-top" id="backTop">↑</button>
+<div aria-live="polite" class="toast" id="toast" role="status"></div>
+<div class="exhibition-overlay" id="exhibitionOverlay" aria-hidden="true"><button class="exhibition-close" id="exhibitionClose" aria-label="Exit Exhibition Mode">×</button><div class="exhibition-topbar"><span>⌁ LARRY'S ART GALLERY</span><span id="exhibitionCounter">01 / 15</span></div><div class="exhibition-stage"><button class="exhibition-arrow" id="exhibitionPrev" aria-label="Previous artwork">‹</button><figure class="exhibition-frame"><img id="exhibitionImg" src="" alt=""><figcaption><span class="eyebrow">DIGITAL EXHIBITION</span><h2 id="exhibitionTitle"></h2><p id="exhibitionDesc"></p></figcaption></figure><button class="exhibition-arrow" id="exhibitionNext" aria-label="Next artwork">›</button></div><div class="exhibition-bottom"><span>Use ← / → to browse</span><button id="exhibitionPause" type="button">Pause</button><span>ESC to exit</span></div></div><div class="modal" id="modal">
+<button aria-label="Close" class="close" id="closeModal">×</button>
+<div class="modal-box">
+<img alt="" id="modalImg" src=""/>
+<div class="modal-info"><div class="kicker">Artwork</div><h2 id="modalTitle"></h2><p id="modalDesc"></p>
+<div class="modal-nav"><button id="modalPrev">← Previous</button><button id="modalNext">Next →</button></div>
+<p style="font-size:11px;color:#777;margin-top:18px">Tip: press Esc to close · use ← / → to browse</p>
+</div>
+</div>
+</div>
+<script>
+const $=(s,p=document)=>p.querySelector(s);
+const $$=(s,p=document)=>[...p.querySelectorAll(s)];
+const header=$('#header'), progress=$('#progress'), body=document.body;
+
+/* Header, progress, theme, mobile menu */
+addEventListener('scroll',()=>{
+  header.classList.toggle('scrolled',scrollY>20);
+  const max=document.documentElement.scrollHeight-innerHeight;
+  progress.style.width=(max>0?(scrollY/max)*100:0)+'%';
+  $('#backTop').classList.toggle('show',scrollY>700);
+},{passive:true});
+
+const savedTheme=localStorage.getItem('larry-art-theme');
+if(savedTheme==='light') body.classList.add('light');
+$('#themeBtn').textContent=body.classList.contains('light')?'☾':'☼';
+$('#themeBtn').addEventListener('click',()=>{
+  body.classList.toggle('light');
+  localStorage.setItem('larry-art-theme',body.classList.contains('light')?'light':'dark');
+  $('#themeBtn').textContent=body.classList.contains('light')?'☾':'☼';
+});
+$('#menuBtn').addEventListener('click',()=>{
+  const nav=$('#mobileNav'), open=nav.classList.toggle('open');
+  $('#menuBtn').setAttribute('aria-expanded',open);
+});
+$$('#mobileNav a').forEach(a=>a.addEventListener('click',()=>$('#mobileNav').classList.remove('open')));
+$('#backTop').addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+
+/* Cursor glow on desktop */
+const glow=$('#cursorGlow');
+if(matchMedia('(pointer:fine)').matches){
+  addEventListener('pointermove',e=>{
+    glow.style.left=e.clientX+'px'; glow.style.top=e.clientY+'px';
+  },{passive:true});
+}else glow.remove();
+
+/* Reveal */
+const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
+  if(e.isIntersecting)e.target.classList.add('show');
+}),{threshold:.1});
+$$('.reveal').forEach(el=>observer.observe(el));
+
+/* Gallery filtering + search */
+const cards=$$('.art-card'), filters=$$('.filter'), search=$('#artSearch'), count=$('#collectionCount');
+function updateGallery(){
+  const f=$('.filter.active').dataset.filter;
+  const q=search.value.trim().toLowerCase();
+  let shown=0;
+  cards.forEach(card=>{
+    const categoryOK=f==='all'||card.dataset.category===f;
+    const title=$('h3',card).textContent.toLowerCase();
+    const text=$('p',card).textContent.toLowerCase();
+    const searchOK=!q||title.includes(q)||text.includes(q);
+    const show=categoryOK&&searchOK;
+    card.hidden=!show;
+    if(show)shown++;
+  });
+  count.textContent=`${shown} work${shown===1?'':'s'} shown`;
+}
+filters.forEach(btn=>btn.addEventListener('click',()=>{
+  filters.forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); updateGallery();
+}));
+search.addEventListener('input',updateGallery);
+
+/* Artwork modal */
+const modal=$('#modal'), modalImg=$('#modalImg'), modalTitle=$('#modalTitle'), modalDesc=$('#modalDesc');
+let modalIndex=0;
+function openArtwork(title,desc,img){
+  modalTitle.textContent=title; modalDesc.textContent=desc; modalImg.src=img; modalImg.alt=title;
+  modal.classList.add('open'); body.classList.add('locked');
+  modalIndex=cards.findIndex(c=>$('h3',c).textContent===title);
+}
+function closeModal(){modal.classList.remove('open');body.classList.remove('locked')}
+function browseModal(dir){
+  let i=(modalIndex+dir+cards.length)%cards.length;
+  const card=cards[i], btn=$('.view-btn',card);
+  modalIndex=i; openArtwork(btn.dataset.title,btn.dataset.desc,btn.dataset.img);
+}
+$$('.view-btn,.view-from-slide').forEach(btn=>btn.addEventListener('click',()=>{
+  openArtwork(btn.dataset.title,btn.dataset.desc,btn.dataset.img);
+}));
+$('#closeModal').addEventListener('click',closeModal);
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+$('#modalPrev').addEventListener('click',()=>browseModal(-1));
+$('#modalNext').addEventListener('click',()=>browseModal(1));
+
+/* Music */
+const playlist=[
+  "amapiano.mp3",
+  "Casapiano [7JDBiyDhZI8].mp3",
+  "Asake x Mavo Amapiano Type Beat _ Afrobeat Instrumental 2026 _AURA SALAD_ [0PyPdLnchLQ].mp3"
+];
+const music=$('#bgMusic'), playBtn=$('#playPauseBtn'), status=$('#musicStatus'), musicProgress=$('#musicProgress');
+let currentSong=0;
+music.volume=.55;
+function loadSong(index,auto=false){
+  currentSong=(index+playlist.length)%playlist.length;
+  music.src=playlist[currentSong]; music.load();
+  status.textContent=`Track ${currentSong+1} / ${playlist.length}`;
+  if(auto) playMusic();
+}
+function playMusic(){
+  music.play().then(()=>playBtn.textContent='❚❚ Pause').catch(()=>{
+    playBtn.textContent='▶ Play'; status.textContent='Click Play to start';
+  });
+}
+playBtn.addEventListener('click',()=>music.paused?playMusic():(music.pause(),playBtn.textContent='▶ Play'));
+$('#nextBtn').addEventListener('click',()=>loadSong(currentSong+1,true));
+$('#prevBtn').addEventListener('click',()=>loadSong(currentSong-1,true));
+music.addEventListener('ended',()=>loadSong(currentSong+1,true));
+music.addEventListener('timeupdate',()=>{
+  musicProgress.style.width=(music.duration?music.currentTime/music.duration*100:0)+'%';
+});
+$('#volumeRange').addEventListener('input',e=>music.volume=Number(e.target.value));
+loadSong(0,false);
+addEventListener('load',()=>playMusic());
+document.addEventListener('pointerdown',()=>{
+  if(music.paused && music.currentTime===0) playMusic();
+},{once:true});
+
+/* Hero slideshow — exact 8 seconds */
+const heroSlides=$$('.hero-bg-slide'), heroDots=$('#heroDots'), heroCounter=$('#heroCounter');
+let heroIndex=0,heroPaused=false,heroTimer;
+heroSlides.forEach((_,i)=>{
+  const dot=document.createElement('button');
+  dot.className='hero-dot'+(i===0?' active':'');
+  dot.setAttribute('aria-label',`Go to featured slide ${i+1}`);
+  dot.addEventListener('click',()=>{showHeroSlide(i);scheduleHero()});
+  heroDots.appendChild(dot);
+});
+function showHeroSlide(i){
+  heroIndex=(i+heroSlides.length)%heroSlides.length;
+  heroSlides.forEach((s,n)=>s.classList.toggle('active',n===heroIndex));
+  $$('.hero-dot').forEach((d,n)=>d.classList.toggle('active',n===heroIndex));
+  heroCounter.textContent=`ARTWORK ${String(heroIndex+1).padStart(2,'0')} / ${heroSlides.length}`;
+}
+function scheduleHero(){
+  clearTimeout(heroTimer);
+  if(!heroPaused)heroTimer=setTimeout(()=>{showHeroSlide(heroIndex+1);scheduleHero()},8000);
+}
+$('#heroPrev').addEventListener('click',()=>{showHeroSlide(heroIndex-1);scheduleHero()});
+$('#heroNext').addEventListener('click',()=>{showHeroSlide(heroIndex+1);scheduleHero()});
+$('#heroPause').addEventListener('click',()=>{
+  heroPaused=!heroPaused; $('#heroPause').textContent=heroPaused?'Resume Slides':'Pause Slides'; scheduleHero();
+});
+showHeroSlide(0); scheduleHero();
+
+/* Classic slideshow — exact 8 seconds */
+const slides=$$('.slide'), prev=$('#slidePrev'), next=$('#slideNext'), pause=$('#slidePause');
+let slideIndex=0,slidePaused=false,timer;
+function showSlide(i){
+  slideIndex=(i+slides.length)%slides.length;
+  slides.forEach((s,n)=>s.classList.toggle('active',n===slideIndex));
+}
+function schedule(){
+  clearTimeout(timer);
+  if(!slidePaused)timer=setTimeout(()=>{showSlide(slideIndex+1);schedule()},8000);
+}
+next.addEventListener('click',()=>{showSlide(slideIndex+1);schedule()});
+prev.addEventListener('click',()=>{showSlide(slideIndex-1);schedule()});
+pause.addEventListener('click',()=>{
+  slidePaused=!slidePaused; pause.textContent=slidePaused?'Resume slides':'Pause slides'; schedule();
+});
+
+/* Keyboard controls */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeModal();
+  if(modal.classList.contains('open')){
+    if(e.key==='ArrowRight')browseModal(1);
+    if(e.key==='ArrowLeft')browseModal(-1);
+    return;
+  }
+  if(e.key==='ArrowRight'){showSlide(slideIndex+1);schedule()}
+  if(e.key==='ArrowLeft'){showSlide(slideIndex-1);schedule()}
+  if(e.code==='Space'){e.preventDefault();pause.click()}
+});
+showSlide(0); schedule();
+
+// NEW: River collections use the existing artwork viewer; the original Collection remains unchanged.
+$$('.river-art').forEach(btn=>btn.addEventListener('click',()=>{
+  openArtwork(btn.dataset.title,btn.dataset.desc,btn.dataset.img);
+}));
+
+/* Behind the Canvas viewer buttons */
+$$('.canvas-view').forEach(btn=>btn.addEventListener('click',()=>{openArtwork(btn.dataset.title,btn.dataset.desc,btn.dataset.img);}));
+/* Artist journal expandable notes */
+$$('.journal-toggle').forEach(btn=>btn.addEventListener('click',()=>{const card=btn.closest('.journal-entry');card.classList.toggle('open');btn.firstChild.textContent=card.classList.contains('open')?'Hide note ':'Read note ';}));
+/* Exhibition Mode */
+const exhibitionOverlay=$('#exhibitionOverlay'),exhibitionImg=$('#exhibitionImg'),exhibitionTitle=$('#exhibitionTitle'),exhibitionDesc=$('#exhibitionDesc'),exhibitionCounter=$('#exhibitionCounter'),exhibitionPause=$('#exhibitionPause');
+const exhibitionItems=$$('.river-art');let exhibitionIndex=0,exhibitionTimer=null,exhibitionAuto=true;
+function showExhibition(i){if(!exhibitionItems.length)return;exhibitionIndex=(i+exhibitionItems.length)%exhibitionItems.length;const item=exhibitionItems[exhibitionIndex];exhibitionImg.src=item.dataset.img;exhibitionImg.alt=item.dataset.title;exhibitionTitle.textContent=item.dataset.title;exhibitionDesc.textContent=item.dataset.desc;exhibitionCounter.textContent=`${String(exhibitionIndex+1).padStart(2,'0')} / ${String(exhibitionItems.length).padStart(2,'0')}`;}
+function scheduleExhibition(){clearTimeout(exhibitionTimer);if(exhibitionAuto)exhibitionTimer=setTimeout(()=>{showExhibition(exhibitionIndex+1);scheduleExhibition()},8000);}
+function openExhibition(){exhibitionOverlay.classList.add('open');exhibitionOverlay.setAttribute('aria-hidden','false');body.classList.add('locked');exhibitionAuto=true;exhibitionPause.textContent='Pause';showExhibition(exhibitionIndex);scheduleExhibition();}
+function closeExhibition(){exhibitionOverlay.classList.remove('open');exhibitionOverlay.setAttribute('aria-hidden','true');body.classList.remove('locked');clearTimeout(exhibitionTimer);}
+$('#exhibitionModeBtn').addEventListener('click',openExhibition);$('#journalExhibitionBtn').addEventListener('click',openExhibition);$('#exhibitionClose').addEventListener('click',closeExhibition);$('#exhibitionPrev').addEventListener('click',()=>{showExhibition(exhibitionIndex-1);scheduleExhibition()});$('#exhibitionNext').addEventListener('click',()=>{showExhibition(exhibitionIndex+1);scheduleExhibition()});exhibitionPause.addEventListener('click',()=>{exhibitionAuto=!exhibitionAuto;exhibitionPause.textContent=exhibitionAuto?'Pause':'Resume';scheduleExhibition();});exhibitionOverlay.addEventListener('click',e=>{if(e.target===exhibitionOverlay)closeExhibition();});
+document.addEventListener('keydown',e=>{if(!exhibitionOverlay.classList.contains('open'))return;if(e.key==='Escape')closeExhibition();if(e.key==='ArrowRight'){showExhibition(exhibitionIndex+1);scheduleExhibition();}if(e.key==='ArrowLeft'){showExhibition(exhibitionIndex-1);scheduleExhibition();}if(e.code==='Space'){e.preventDefault();exhibitionPause.click();}});
+</script>
 </body>
 </html>
